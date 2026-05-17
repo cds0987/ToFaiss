@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "faissdev"
+version = "0.1.0"
+description = "Production-ready FAISS index wrapper with config-driven instantiation"
+requires-python = ">=3.9"
+dependencies = [
+    "faiss-cpu>=1.7.4",
+    "numpy>=1.21",
+    "huggingface_hub>=0.20",
+]
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6.0"]
+gpu  = ["faiss-gpu>=1.7.4"]
+dev  = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "mypy>=1.5",
+    "ruff>=0.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["libs*", "vectorIndex*", "utils*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.pytest.ini_options]
+# Default run: only unit + general tests. Integration tests hit the real HF Hub
+# and should be run deliberately to avoid rate limits.
+#   Normal:      pytest
+#   Integration: pytest tests/integration/ --run-hf
+testpaths = ["tests/general", "tests/production"]
+addopts = "-p no:warnings"
+markers = [
+    "hf: marks tests that upload/download from HuggingFace Hub (deselect with -m 'not hf')",
+]
+
+[tool.mypy]
+python_version = "3.9"
+strict = false
+ignore_missing_imports = true
